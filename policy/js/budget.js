@@ -9,15 +9,16 @@ import { barnetrygdCost, stipendCost, sinTaxCost } from './welfare.js';
 // Locked rule-driven income, computed live from the modules. Every income
 // post is individually toggleable (item 8); the LVT valve is structural and
 // always on — it is what closes the gap.
-export function computeIncome(variant = 'A', settings = {}) {
+export function computeIncome(variant = 'A', settings = {}, ctx = {}) {
   const d = get('budget.income');
-  const decileRevenue = revenueByDecile(variant).reduce((s, r) => s + r.revenue, 0);
+  const economyScale = ctx.economyScale ?? 1;
+  const decileRevenue = ctx.incomeTax ?? revenueByDecile(variant, ctx.decile).reduce((s, r) => s + r.revenue, 0);
   return [
-    { id: 'oil', name: 'Oil fund (the 3% rule)', value: d.oilFundWithdrawalNOK },
-    { id: 'wage', name: 'Employer contribution', value: d.employerAvgiftNOK },
-    { id: 'corp', name: 'Corporate tax 22%', value: d.corporateTaxNOK },
+    { id: 'oil', name: 'Oil fund (the 3% rule)', value: d.oilFundWithdrawalNOK * (ctx.oilScale ?? 1) },
+    { id: 'wage', name: 'Employer contribution', value: d.employerAvgiftNOK * economyScale },
+    { id: 'corp', name: 'Corporate tax 22%', value: d.corporateTaxNOK * economyScale },
     { id: 'inctax', name: 'Income tax (variant ' + variant + ')', value: decileRevenue },
-    { id: 'sintax', name: 'Sin tax (= alcohol + tobacco social cost)', value: sinTaxCost() }
+    { id: 'sintax', name: 'Sin tax (= alcohol + tobacco social cost)', value: sinTaxCost() * (ctx.sinScale ?? 1) }
   ].filter(i => settings.incomeOn?.[i.id] !== false);
 }
 
@@ -26,10 +27,11 @@ export function computeIncome(variant = 'A', settings = {}) {
 // status labels (country / constitutional / legislated / pledge) as shares of
 // GDP or GNI, or a plain percentage-of-budget number field. All inputs are
 // general (shares); money amounts are computed read-only output.
-export function computeExpenditure(settings) {
+export function computeExpenditure(settings = {}, ctx = {}) {
   const posts = get('budget.expenditure.posts');
-  const gdp = get('budget.gdpNOK');
-  const gni = get('budget.gniNOK');
+  const gdp = ctx.gdp ?? get('budget.gdpNOK');
+  const gni = ctx.gni ?? get('budget.gniNOK');
+  const computed = ctx.computed ?? {};
   const on = id => settings.on?.[id] !== false;
   const baselineTotal = posts.reduce((s, p) => s + (p.valueNOK || 0), 0);
 
@@ -37,11 +39,11 @@ export function computeExpenditure(settings) {
   const budgetPosts = [];
   for (const p of posts) {
     if (!on(p.id)) continue;
-    if (p.computed === 'pension') { fixed.push({ ...p, value: pensionCost() }); continue; }
-    if (p.computed === 'foodcard') { fixed.push({ ...p, value: foodCardCost() }); continue; }
-    if (p.computed === 'municipal') { fixed.push({ ...p, value: nationalGrantTotal() }); continue; }
-    if (p.computed === 'barnetrygd') { fixed.push({ ...p, value: barnetrygdCost() }); continue; }
-    if (p.computed === 'stipend') { fixed.push({ ...p, value: stipendCost() }); continue; }
+    if (p.computed === 'pension') { fixed.push({ ...p, value: computed.pension ?? pensionCost() }); continue; }
+    if (p.computed === 'foodcard') { fixed.push({ ...p, value: computed.foodcard ?? foodCardCost() }); continue; }
+    if (p.computed === 'municipal') { fixed.push({ ...p, value: computed.municipal ?? nationalGrantTotal() }); continue; }
+    if (p.computed === 'barnetrygd') { fixed.push({ ...p, value: computed.barnetrygd ?? barnetrygdCost() }); continue; }
+    if (p.computed === 'stipend') { fixed.push({ ...p, value: computed.stipend ?? stipendCost() }); continue; }
     if (p.mode === 'budget') { budgetPosts.push(p); continue; }
     const base = p.mode === 'gni' ? gni : gdp;
     const alt = p.alternatives[settings.choice?.[p.id] ?? p.defaultAlt ?? 0];
@@ -76,8 +78,8 @@ export function expenditureTotal(posts) {
 // Two separately labeled numbers (item 11): (1) the valve rate = gap / land
 // value base — never a share of budget or GDP; (2) the LVT's share of the
 // total budget.
-export function lvt(expenditureNOK, incomeNOK) {
-  const base = get('budget.income.lvtBaseNOK');
+export function lvt(expenditureNOK, incomeNOK, landBase = get('budget.income.lvtBaseNOK')) {
+  const base = landBase;
   const gap = expenditureNOK - incomeNOK;
   if (gap <= 0) return { rate: 0, amount: 0, surplus: -gap, budgetShare: 0 };
   return { rate: gap / base, amount: gap, surplus: 0, budgetShare: expenditureNOK > 0 ? gap / expenditureNOK : 0 };

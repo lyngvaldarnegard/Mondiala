@@ -1,6 +1,7 @@
 import { initData, refreshLiveData, getLiveStatus, getRegister, getData } from './data.js';
 import { el, clear, card, table } from './ui.js';
 import * as manifesto from './manifesto.js';
+import * as civilisation from './civilisation.js';
 import * as tax from './tax.js';
 import * as pension from './pension.js';
 import * as foodcard from './foodcard.js';
@@ -13,6 +14,7 @@ import * as checks from './checks.js';
 
 const pages = [
   { id: 'manifesto', name: 'Manifesto', mod: manifesto },
+  { id: 'civilisation', name: 'The long run', mod: civilisation },
   { id: 'register', name: 'Data register', mod: null },
   { id: 'tax', name: 'Tax workbench', mod: tax },
   { id: 'pension', name: 'Pension', mod: pension },

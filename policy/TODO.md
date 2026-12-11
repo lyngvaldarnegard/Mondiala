@@ -100,3 +100,32 @@
       allocation is the illustration, not a calculator.
 - [x] Constitution builder turned into an explainer too: every fiscal article
       now explains what it does and what it protects against.
+
+# The long run (the civilisation page)
+
+- [x] New route #/civilisation: the whole country stepped year by year from 2025 to 2060
+      — population and age structure, pension queue and exit age, food card, barnetrygd,
+      stipend, municipal satsmodell, decile tax revenue, every GDP/GNI post and the LVT
+      valve, all recomputed per year.
+- [x] One implementation: every formula function takes an optional year context and falls
+      back to the register; a check asserts the first year reproduces the budget page.
+- [x] Levers on the page: tax plan, pension level, food card, real growth, demography
+      path, municipal weighting a.
+- [x] Five charts (people by age group, exit age, income vs expenditure, the valve, the
+      three plans' revenue), the rules resolved for the selected year, and a decade table.
+- [x] 11 new formula checks (56 green) and the route in the smoke test.
+
+## Open data gaps (the long run)
+
+- The age structure over time is a ONE-LEVER TILT, not a cohort projection: the 80+ share
+  moves to the chosen end value and the difference comes proportionally out of the other
+  brackets. Wiring the age breakdown of SSB's projection tables (14740 and its
+  successors) into the register at the data pass replaces the tilt with real cohort paths,
+  with no code change beyond reading the new block.
+- The demography presets in longRun are assumptions with their basis stated; the
+  SSB main-alternative preset is marked approximate and draft.
+- Real growth has no register value at all — the page's default is 0 %/year and the user
+  sets it. If a long-run productivity anchor is wanted, it belongs in the register, not in
+  the page.
+- The land value base growing with real income per head is a scaling rule, not a measured
+  series; the data pass can replace it with a land-value index.

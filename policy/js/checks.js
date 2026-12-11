@@ -7,6 +7,7 @@ import { computeIncome, computeExpenditure, lvt } from './budget.js';
 import { barnetrygdCost, stipendCost, childCount } from './welfare.js';
 import { grantFor, mayorSalaryG, councilSize, nationalGrantTotal, satsmodell, nationalUnits } from './municipal.js';
 import { houseSize, droopQuota, allocate } from './electoral.js';
+import { project, planAt, horizon, yearList, populationAt, binsAt, balanceGap, share80plus } from './longrun.js';
 
 // Visible checks: every formula from the spec gets a row here. The same
 // assertions run headless in test/formulas.mjs.
@@ -128,12 +129,35 @@ export function runChecks() {
   const seatTotal = r.countySeats.reduce((s, c) => s + c.seats, 0) + r.stv.elected.length;
   add('The house is locked at exactly S', seatTotal === S, `${seatTotal} = S = ${S}`);
 
+  const plan = { variant: 'A', pensionLevelG: getWithOverride('pensionLevelG'), productivity: 0, ageing: 1, foodCard: true };
+  const years = project(plan);
+  add('The long run computes every year of the horizon', years.length === yearList().length && years[0].year === horizon().from && years[years.length - 1].year === horizon().to, `${years.length} years, ${horizon().from}–${horizon().to}`);
+  const worstGap = Math.max(...years.map(r => Math.abs(balanceGap(r))));
+  add('The budget balances through the LVT valve in every year of the century', worstGap < 1, `largest gap ${worstGap.toExponential(2)} NOK`);
+  const y0 = planAt(plan, horizon().from);
+  const budgetInc = computeIncome('A').reduce((s, i) => s + i.value, 0);
+  const budgetExp = computeExpenditure({}).reduce((s, p) => s + p.value, 0);
+  add('The long run reuses the budget engine — the first year equals the budget page exactly', Math.abs(y0.incomeNOK - budgetInc) < 1e-6 && Math.abs(y0.expenditureNOK - budgetExp) < 1e-6, `${fmtNOK(y0.expenditureNOK)} expenditure, ${fmtNOK(y0.incomeNOK)} income`);
+  const last = years[years.length - 1];
+  add('Population follows the register projection totals', Math.abs(populationAt(horizon().to) - get('population.projections.totals')[get('population.projections.totals').length - 1]) < 1, `${fmt(last.population)} in ${last.year}`);
+  add('The age tilt keeps the population whole (shares still sum to 1)', Math.abs(binsAt(horizon().to, 1).reduce((s, b) => s + b.share, 0) - 1) < 1e-9, `80+ share ${fmt(100 * share80plus(binsAt(horizon().to, 1)), 1)} %, from ${fmt(100 * share80plus(), 1)} %`);
+  const noAge = planAt({ ...plan, ageing: 0 }, horizon().to);
+  add('Without ageing the exit age never moves; with it, the exit age rises', Math.abs(noAge.exitVirtual - y0.exitVirtual) < 1e-9 && last.exitVirtual > noAge.exitVirtual, `${fmt(y0.exitVirtual, 1)} → ${fmt(last.exitVirtual, 1)} years with ageing, ${fmt(noAge.exitVirtual, 1)} without`);
+  const queueBinds = years.every(r => r.carried >= 0.01 * r.population - 1e-9);
+  add('P = max(1 % × N, V/1.5 − U) is recomputed every year and never falls below the 1 % floor', queueBinds, `${fmt(y0.carried)} carried in ${y0.year}, ${fmt(last.carried)} in ${last.year}`);
+  add('Raising the pension level by 1 G raises the pension bill by exactly P × G', Math.abs(planAt({ ...plan, pensionLevelG: plan.pensionLevelG + 1 }, horizon().to).pension - last.pension - last.carried * G) < 1, `+ ${fmtNOK(last.carried * G)}`);
+  const noCard = planAt({ ...plan, foodCard: false }, horizon().to);
+  add('Switching the food card off moves the land value tax valve in the last year', Math.abs(noCard.valve.rate - last.valve.rate) > 1e-12, `valve ${fmt(100 * last.valve.rate, 2)} % → ${fmt(100 * noCard.valve.rate, 2)} %`);
+  const noGrowth = planAt({ ...plan, productivity: 0.02 }, horizon().to);
+  add('Real growth is a lever on the modelled economy, not a hidden constant', noGrowth.gdp > last.gdp * 1.5, `GDP ${fmtNOK(last.gdp)} → ${fmtNOK(noGrowth.gdp)} at 2 %/year`);
+  add('The LVT valve rate is gap / land value base in every year', years.every(r => Math.abs(r.valve.rate * r.landBase - r.valve.amount) < 1e-6 * Math.max(1, r.valve.amount)), `land base ${fmtNOK(last.landBase)} in ${last.year}`);
+
   return checks;
 }
 
 export function render(main) {
   clear(main);
-  main.append(el('h2', { text: 'Formelkontroller' }),
+  main.append(el('h2', { text: 'Formula checks' }),
     el('p', { class: 'desc', text: 'Every formula from the spec is pinned here — the checks run live in the UI, and the same assertions run headless in test/formulas.mjs.' }));
   const checks = runChecks();
   const failed = checks.filter(c => !c.ok);

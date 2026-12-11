@@ -246,5 +246,17 @@
       150000000000
     ],
     "draft": true
+  },
+  {
+    "field": "longRun.ageingPresets",
+    "value": 0.12,
+    "unit": "share of the population aged 80+ in 2060",
+    "source": "SSB national population projections, main alternative (approximate) - a scenario knob, not a tracked statistic",
+    "cadence": "per publication",
+    "sanity": [
+      0.05,
+      0.3
+    ],
+    "draft": true
   }
 ]

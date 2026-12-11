@@ -29,8 +29,7 @@ export function coefficients() {
 
 // National unit counts from the register's age distribution; students are
 // the draft register FTE count, area the curated national area.
-export function nationalUnits() {
-  const counts = ageCounts();
+export function nationalUnits(counts = ageCounts(), students = get('welfare.studentFteCount')) {
   const N = counts.reduce((s, c) => s + c, 0);
   const { V, E } = groups(counts);
   const sum = (lo, hi) => counts.slice(lo, hi + 1).reduce((s, c) => s + c, 0);
@@ -41,7 +40,7 @@ export function nationalUnits() {
     E_barn: sum(6, 12),
     E_ung: sum(13, 15),
     E_vgs: sum(16, 18),
-    S: get('welfare.studentFteCount'),
+    S: students,
     P: E,
     W: V
   };
@@ -54,8 +53,8 @@ export function satsmodell(units, c = coefficients()) {
 }
 
 // National total: the satsmodell over the national unit counts.
-export function nationalGrantTotal() {
-  return satsmodell(nationalUnits());
+export function nationalGrantTotal(counts = ageCounts(), students = get('welfare.studentFteCount')) {
+  return satsmodell(nationalUnits(counts, students));
 }
 
 // Per-commune units: a proportional assumption — the commune carries the

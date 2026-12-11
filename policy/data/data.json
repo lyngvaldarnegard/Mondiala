@@ -583,5 +583,35 @@
     "alcoholSocialCostNOK": 100000000000,
     "tobaccoSocialCostNOK": 50000000000,
     "note": "draft — estimated social cost per year; replace at the data pass with official estimates (Norwegian Directorate of Health / SSB)"
+  },
+  "longRun": {
+    "note": "Levers for the long-run page (2025-2060). These are visible scenario assumptions, not tracked statistics: the page shows them as editable inputs and never uses them silently. The demographic path defaults to SSB's published main alternative; the productivity default assumes no real growth at all, so every figure is in today's kroner.",
+    "horizon": {
+      "from": 2025,
+      "to": 2060
+    },
+    "ageingPresets": [
+      {
+        "name": "The register - no ageing",
+        "share80plusEnd": null,
+        "basis": "the register's own age distribution, held constant to 2060"
+      },
+      {
+        "name": "SSB main alternative - approximate",
+        "share80plusEnd": 0.12,
+        "basis": "SSB's national population projections (main alternative): the 80+ share rises from 4.6 % today to about 10 % by 2050 and over 15 % by 2100; 12 % is where that trend sits around 2060. Approximate - replace with the age breakdown of the projection tables at the data pass."
+      },
+      {
+        "name": "Rapid ageing - stress test",
+        "share80plusEnd": 0.18,
+        "basis": "beyond the published main alternative: what happens if the old-age share runs away"
+      }
+    ],
+    "productivityGrowthOptions": [
+      0,
+      0.01,
+      0.02
+    ],
+    "productivityGrowthNote": "Real GDP per capita growth per year, set by the user. 0 assumes no real growth: every figure stays in today's kroner."
   }
 }

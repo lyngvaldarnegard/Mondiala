@@ -8,7 +8,8 @@ the commits themselves are the real archive.
 
 | Version | Commit | State |
 |---|---|---|
-| **v3.7.1 — municipal grant breakdown per unit; student stipend in G** | `main` (this push) | the municipal page decomposes each commune's grant per unit (per resident, per km², per demographic group, with rates and shares); the student stipend is measured in G (1 G/year), not NOK |
+| **v3.8 — the long run: the country stepped to 2060** | `main` (this push) | one page where the whole country runs year by year from the data layer — the pension queue, the food card, the child benefit, the stipend, the municipal grants and the budget recomputed for every year of the horizon, with the exit age and the land value tax as the live gauges; new `#/civilisation` route, 11 new formula checks |
+| **v3.7.1 — municipal grant breakdown per unit; student stipend in G** | shipped | the municipal page decomposes each commune's grant per unit (per resident, per km², per demographic group, with rates and shares); the student stipend is measured in G (1 G/year), not NOK |
 | **v3.7 — the front page: manifesto, city, sandbox** | shipped | the root is now a landing page linking the Autopilot manifesto (rebuilt as an illustrated Plan A/B explainer), the society simulator (integrated from politics-economics-sim) and the city map |
 | **v3.6.1 — Turkey + the Caucasus are Europe** | shipped | bookmark branch `archive/v3.6.1-caucasus-europe` |
 | **v3.6 — the local direction rule** | shipped | bookmark branch `archive/v3.6-local-direction-rule` |\n| **v3.5 — the cleanup: 210 cities, rings 0-10** | shipped | bookmark branch `archive/v3.5-the-cleanup` |\n| **v3.4 — Metropol at the median point, hemispheres real, contiguity complete** | shipped | bookmark branch `archive/v3.4-median-centre` |\n| **v3.3 — handpicked default + hemisphere rule** | shipped | bookmark branch `archive/v3.3-handpicked-default` |\n| **v3.2 — the true two-rule engine, compass off** | shipped | bookmark branch `archive/v3.2-whole-ring-compass-off` |\n| **v3.1 — the hand-picked world map** | shipped | bookmark branch `archive/v3.1-the-handpicked-world-map` |
@@ -28,6 +29,43 @@ the commits themselves are the real archive.
 | **v1.1.1 — the test toolchain joins the repo** | `6650214` | bookmark branch `archive/v1.1.1-test-toolchain` |
 | **v1.1 — the corrected heart** | `41645f0` | bookmark branch `archive/v1.1-the-corrected-heart` |
 | **v1.0 — the ancient heart** | `d4c84c1` | superseded by v1.1 |
+
+## v3.8 — the long run: the country stepped from 2025 to 2060
+
+The manifesto argued a country in one snapshot; the models each held one number. This is
+the missing dimension: the same rules, stepped through time, so the utopia can be watched
+rather than asserted.
+
+- **`#/civilisation` — "The long run".** A year slider from 2025 to 2060 (plus a run button
+  that walks the whole century). Every year, in one pass: the population from the
+  register's projection totals, the age structure tilted by the demography lever, the
+  pension queue P = max(1 % × N, V/1.5 − U) and its exit age, the food card, barnetrygd,
+  the student stipend (its count follows the 18–24 cohort), the municipal satsmodell over
+  that year's units, the decile tax revenue under the chosen plan, every GDP/GNI-share post
+  on the budget, and the land value tax as the valve. Five charts, the rules resolved for
+  the selected year, and a decade table.
+- **One implementation, proven.** The long-run engine calls the same `computeIncome`,
+  `computeExpenditure`, `lvt`, `cutoff`, `satsmodell`, `barnetrygdCost`, `stipendCost` and
+  `foodCardCost` the other pages call, with the year's quantities injected as context. A
+  check asserts the first year reproduces the budget page exactly — if the two ever drift,
+  the suite says so.
+- **Levers, all visible**: tax plan A/B/C, the pension level in G, the food card on/off,
+  real growth per year (0 % by default — every figure is in today's kroner), the
+  demography path (the register's own, SSB's main alternative marked approximate in the
+  register, or a rapid-ageing stress test), and the municipal political weighting a.
+- **What the century says**: with SSB's ageing path the exit age moves from 74.0 to 75.0
+  years and the land tax valve from 38.0 % to 45.3 % of the land value base — ageing does
+  not break the budget, it moves the retirement line, which is the whole argument of the
+  pension queue. The rapid-ageing stress test puts the exit age at 76; 2 %/year real growth
+  drops the valve rate to 16 %.
+- **The engine got reusable, not forked**: `ageCounts(counts, bins)`, `pensionCost(counts)`,
+  `barnetrygdCost(counts)`, `stipendCost(students)`, `nationalUnits(counts, students)`,
+  `revenueByDecile(variant, { incomeScale, personsScale })`,
+  `computeIncome(variant, settings, ctx)`, `computeExpenditure(settings, ctx)` and
+  `lvt(exp, inc, landBase)` all take optional context and fall back to the register.
+- New data block `longRun` (horizon, ageing presets with their basis, growth options) and a
+  register entry for the ageing lever, marked draft. Suite: **56 formula checks green**,
+  all 11 routes render.
 
 ## v3.0 — the map loads, instantly, in colour, from formula-generated tables
 

@@ -291,6 +291,7 @@ function explore() {
   return card(sectionTitle('Keep going', 'The workbench, the models, and the sandbox'),
     prose('This page is the argument. The rest of the site is the machinery \u2014 every module reads the same data layer, and the formula checks page asserts the specs after every change:'),
     el('div', null,
+      link('#civilisation', 'The long run \u2014 the whole country stepped from 2025 to 2060, where the exit age and the land tax do the adjusting'),
       link('#tax', 'Tax workbench \u2014 the full calculator: deductions, variant C, decile revenue'),
       link('#pension', 'The pension queue \u2014 age-distribution chart with the cutoff line'),
       link('#foodcard', 'The food card \u2014 cost, universality, SIFO anchor'),

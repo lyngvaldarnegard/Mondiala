@@ -14,7 +14,9 @@ Three things served by one GitHub Pages site (deploys from `main` automatically,
 2. **The manifesto** — `policy/`. An illustrated, interactive personal manifesto
    for a rule-driven welfare state ("Autopilot"), with workbench pages (tax,
    pension, food card, budget, municipal, electoral, constitution, checks,
-   data register). Plain ES-module JS + Chart.js/d3 from CDN. No framework.
+   data register) and **the long run** (`#/civilisation`) — the one page with a
+   time axis, where the whole country is recomputed year by year from 2025 to
+   2060. Plain ES-module JS + Chart.js/d3 from CDN. No framework.
 3. **The city map** — `city-designer/`. The hex-grid world capital. Read-only
    viewer over generated seating tables.
 4. **The society simulator** — `simulator/index.html`. A self-contained copy of
@@ -37,12 +39,15 @@ Three things served by one GitHub Pages site (deploys from `main` automatically,
   toggles, not forks. Plan B's "card-tracking theory" is illustration copy only;
   the sjablong formula is the implementation.
 - English everywhere in the policy app.
+- **Long-run assumptions are not data.** The demography and growth levers live in the
+  register under `longRun` with their basis spelled out and a draft flag, and the page
+  shows them as editable inputs — never use one silently.
 
 ## Tests — run these before declaring done
 
 ```sh
-node policy/test/smoke.mjs      # every route renders headlessly
-node policy/test/formulas.mjs   # 45 formula/spec checks (incl. the Plan A staircase spec)
+node policy/test/smoke.mjs      # every route renders headlessly (11 routes)
+node policy/test/formulas.mjs   # 56 formula/spec checks (incl. the Plan A staircase spec)
 sh city-designer/test/run.sh    # city-map suite (only if you touched city-designer/)
 ```
 

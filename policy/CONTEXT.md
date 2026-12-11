@@ -26,6 +26,29 @@ numbers live in the data layer (data.json + update register), never in logic.
 
 ## Modules
 
+**The long run (the civilisation page)** — the only page with a time axis, and the one
+that turns the models into a simulation. Every year from 2025 to 2060 (the horizon lives
+in the data layer under longRun.horizon) the whole country is recomputed in one pass:
+population from the register's projection totals (interpolated between the published
+years), the age structure tilted by a demography lever, the pension queue and its exit
+age, the food card, barnetrygd, the student stipend (its count follows the 18-24 cohort),
+the municipal satsmodell over that year's units, the decile tax revenue under the chosen
+plan, every GDP/GNI-share post, and the land value tax as the valve. Levers, all visible
+on the control bar: tax plan A/B/C, pension level in G, food card on/off, real growth per
+year, the demography path, and the municipal political weighting a. Nothing in the year
+loop is a constant of its own — the page calls the same computeIncome, computeExpenditure,
+lvt, cutoff, satsmodell, barnetrygdCost, stipendCost and foodCardCost the other pages call,
+passing the year's quantities in as context (the functions all take optional context and
+fall back to the register), and a formula check asserts the first year reproduces the
+budget page exactly. Scaling rules, stated on the page: the oil fund withdrawal stays fixed
+in real kroner; the employer contribution, corporate tax and sin tax follow the economy;
+the land value base follows real income per head; the age tilt moves the 80+ share
+linearly to the lever's end value and takes the difference proportionally from the other
+brackets. Demography and growth are ASSUMPTIONS, not data — they live in the register
+under longRun with their basis spelled out and a draft flag, and the growth default is 0
+(every figure in today's kroner). The page shows the exit age and the land tax as the two
+gauges that absorb ageing.
+
 **Pension** — a queue, not a fixed age. P = max(1% × N, V/1.5 − U) decides how
 many pensioners the economy carries (U = children + young, V = workforce). The
 cutoff is the adjusted age of person nr. P in a population sorted descending.

@@ -2,8 +2,7 @@ import { get, getWithOverride } from './data.js';
 import { el, clear, card, table, fmt, fmtNOK, formulaBox, chartCanvas } from './ui.js';
 
 // Single-year population counts, spread uniformly over the curated bins.
-export function ageCounts(total = get('population.total')) {
-  const bins = get('population.ageDistribution.bins');
+export function ageCounts(total = get('population.total'), bins = get('population.ageDistribution.bins')) {
   const counts = [];
   for (let a = 0; a <= 100; a++) counts[a] = 0;
   for (const b of bins) {
@@ -81,10 +80,10 @@ export function cutoff(actualMode = false, counts = ageCounts()) {
   return { N, U, V, P, cutoff: cut, cutoffActual: cutActual };
 }
 
-export function pensionCost() {
+export function pensionCost(counts = ageCounts()) {
   const G = get('G');
   const level = getWithOverride('pensionLevelG');
-  const c = cutoff();
+  const c = cutoff(false, counts);
   return c.P * level * G;
 }
 

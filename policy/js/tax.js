@@ -77,16 +77,17 @@ export function taxToday(gross) {
 }
 
 // Aggregate revenue per decile from SSB income distribution data (V1: decile means).
-export function revenueByDecile(variant) {
+export function revenueByDecile(variant, { incomeScale = 1, personsScale = 1 } = {}) {
   const G = get('G');
   const means = get('income.decileMeans.means');
-  const persons = get('income.decileMeans.personsPerDecile');
-  const threshold = decile1Threshold();
-  return means.map((m, i) => {
+  const persons = get('income.decileMeans.personsPerDecile') * personsScale;
+  const threshold = decile1Threshold() * incomeScale;
+  return means.map((m0, i) => {
+    const m = m0 * incomeScale;
     const base = baseIncome({ gross: m });
     let t = 0;
-    if (variant === 'A') t = taxA(base, G);
-    if (variant === 'B') t = taxB(base, G, 0);
+    if (variant === 'A') t = taxA(base, G * incomeScale);
+    if (variant === 'B') t = taxB(base, G * incomeScale, 0);
     if (variant === 'C') t = taxC(base, threshold, get('tax.variantC.defaultRatePercent'));
     return { decile: 'D' + (i + 1), mean: m, tax: t, revenue: t * persons };
   });
